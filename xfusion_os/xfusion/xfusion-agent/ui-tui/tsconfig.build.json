@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@xfusion/ink": ["src/types/xfusion-ink.d.ts"]
+    }
+  }
+}

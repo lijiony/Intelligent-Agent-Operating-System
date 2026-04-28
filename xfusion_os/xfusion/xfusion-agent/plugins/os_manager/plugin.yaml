@@ -1,0 +1,16 @@
+name: os_manager
+version: 1.0.0
+description: "Operating-system management extension for XFusion OS Agent with risk assessment, structured audit logging, distro awareness, and resumable task orchestration."
+author: "xfusion"
+provides_tools:
+  - os_risk_assess
+  - os_task_manage
+  - os_explain
+  - os_distro_detect
+  - os_audit_query
+  - os_skill_review
+provides_hooks:
+  - pre_tool_call
+  - post_tool_call
+  - transform_tool_result
+  - pre_llm_call

@@ -1,0 +1,399 @@
+@import 'tailwindcss';
+@import '@nous-research/ui/styles/globals.css';
+
+/* Scan the published design-system bundle so its utility classes survive
+   Tailwind's JIT purge. */
+@source '../node_modules/@nous-research/ui/dist';
+
+/* ------------------------------------------------------------------ */
+/* XFusion OS Agent — Nous DS with the LENS_0 (XFusion dark teal) lens */
+/* applied statically. Mirrors nousnet-web/(hermes-agent)/layout.tsx so */
+/* the customized XFusion palette is the default — teal canvas + cream */
+/* accent — without relying on leva/gsap at runtime.                  */
+/* ------------------------------------------------------------------ */
+
+:root {
+  /* LENS_0 — from design-language/src/ui/components/overlays/index.tsx.
+     These are the defaults for the `default` (XFusion Dark) dashboard theme;
+     ThemeProvider rewrites them as inline styles when a user switches themes. */
+  --foreground: color-mix(in srgb, #ffffff 0%, transparent);
+  --foreground-base: #ffffff;
+  --foreground-alpha: 0;
+  --midground: color-mix(in srgb, #ffe6cb 100%, transparent);
+  --midground-base: #ffe6cb;
+  --midground-alpha: 1;
+  --background: color-mix(in srgb, #041c1c 100%, transparent);
+  --background-base: #041c1c;
+  --background-alpha: 1;
+
+  /* Consumed by <Backdrop />; also theme-switchable. */
+  --warm-glow: rgba(255, 189, 56, 0.35);
+  --cool-glow: rgba(79, 207, 255, 0.28);
+  --beam-cyan: rgba(93, 226, 255, 0.24);
+  --beam-gold: rgba(255, 214, 122, 0.18);
+  --beam-ink: rgba(6, 32, 39, 0.82);
+  --noise-opacity-mul: 1;
+  --panel-shadow: 0 24px 80px -34px color-mix(in srgb, var(--midground-base) 26%, transparent);
+  --panel-shadow-strong: 0 30px 120px -44px color-mix(in srgb, var(--midground-base) 32%, transparent);
+}
+
+html, body, #root {
+  min-height: 100%;
+}
+
+body {
+  background:
+    radial-gradient(circle at top, color-mix(in srgb, var(--cool-glow) 42%, transparent) 0%, transparent 34%),
+    linear-gradient(180deg, color-mix(in srgb, #072427 88%, transparent) 0%, var(--background-base) 48%, #031416 100%);
+  color: var(--midground-base);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--midground-base) 22%, transparent);
+  color: var(--midground-base);
+}
+
+/* Nousnet's hermes-agent layout bumps `small` and `code` to readable
+   dashboard sizes. Keep in sync. */
+small { font-size: 1.0625rem; }
+code { font-size: 0.875rem; }
+
+/* Shadcn-compat tokens.
+   The dashboard's page code predates the Nous DS and uses shadcn-style
+   utility classes (bg-card, text-muted-foreground, border-border, etc.)
+   extensively. Rather than rewrite every call site, we expose those
+   tokens on top of the Nous palette so classes continue to resolve. */
+@theme inline {
+  /* Remap foreground to midground so `text-foreground` / `bg-foreground`
+     stay visible — in LENS_0, `--foreground` itself has alpha 0. */
+  --color-foreground: var(--midground);
+
+  --color-card: color-mix(in srgb, var(--midground-base) 4%, var(--background-base));
+  --color-card-foreground: var(--midground);
+  --color-primary: var(--midground);
+  --color-primary-foreground: var(--background-base);
+  --color-secondary: color-mix(in srgb, var(--midground-base) 6%, var(--background-base));
+  --color-secondary-foreground: var(--midground);
+  --color-muted: color-mix(in srgb, var(--midground-base) 8%, var(--background-base));
+  --color-muted-foreground: color-mix(in srgb, var(--midground-base) 55%, transparent);
+  --color-accent: color-mix(in srgb, var(--midground-base) 10%, var(--background-base));
+  --color-accent-foreground: var(--midground);
+  --color-destructive: #fb2c36;
+  --color-destructive-foreground: #ffffff;
+  --color-success: #4ade80;
+  --color-warning: #ffbd38;
+  --color-border: color-mix(in srgb, var(--midground-base) 15%, transparent);
+  --color-input: color-mix(in srgb, var(--midground-base) 15%, transparent);
+  --color-ring: var(--midground);
+  --color-popover: color-mix(in srgb, var(--midground-base) 4%, var(--background-base));
+  --color-popover-foreground: var(--midground);
+}
+
+
+/* Toast animations used by `components/Toast.tsx`. */
+@keyframes toast-in {
+  from { opacity: 0; transform: translateX(16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes toast-out {
+  from { opacity: 1; transform: translateX(0); }
+  to   { opacity: 0; transform: translateX(16px); }
+}
+
+@keyframes chart-ping {
+  0%   { transform: scale(1); opacity: 0.55; }
+  70%  { transform: scale(3.2); opacity: 0; }
+  100% { transform: scale(3.2); opacity: 0; }
+}
+
+@keyframes ambient-float {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(0, -1.5rem, 0) scale(1.03); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes aurora-pan {
+  0%   { transform: translate3d(-2%, -1%, 0) scale(1.02); }
+  50%  { transform: translate3d(1.5%, 2%, 0) scale(1.08); }
+  100% { transform: translate3d(3%, -2%, 0) scale(1.04); }
+}
+
+@keyframes beam-drift {
+  0%   { transform: translate3d(-2%, 0, 0) rotate(0deg) scale(1.05); }
+  50%  { transform: translate3d(2%, 2%, 0) rotate(8deg) scale(1.12); }
+  100% { transform: translate3d(0, -1%, 0) rotate(-5deg) scale(1.08); }
+}
+
+@keyframes grid-breathe {
+  0%   { opacity: 0.08; }
+  50%  { opacity: 0.14; }
+  100% { opacity: 0.09; }
+}
+
+/* Hide scrollbar utility — used by the header's overflow-x nav row. */
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* Plus-lighter blend used by logos/titles for a subtle glow. */
+.blend-lighter {
+  mix-blend-mode: plus-lighter;
+}
+
+/* System UI-monospace stack — distinct from `font-courier` (Courier
+   Prime), used for dense data readouts where the display font would
+   break the grid. */
+.font-mono-ui {
+  font-family: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, monospace;
+}
+
+/* Subtle grain overlay for badges. */
+.grain {
+  position: relative;
+}
+.grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.12;
+  pointer-events: none;
+  background: repeating-conic-gradient(currentColor 0% 25%, #0000 0% 50%) 0 0 /
+    2px 2px;
+}
+
+* {
+  scrollbar-color: color-mix(in srgb, var(--midground-base) 22%, transparent) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--midground-base) 18%, transparent);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--midground-base) 28%, transparent);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.app-shell {
+  position: relative;
+  isolation: isolate;
+}
+
+.backdrop-base {
+  background:
+    radial-gradient(circle at 16% 14%, color-mix(in srgb, var(--cool-glow) 54%, transparent) 0%, transparent 34%),
+    radial-gradient(circle at 84% 10%, color-mix(in srgb, var(--midground-base) 8%, transparent) 0%, transparent 26%),
+    linear-gradient(180deg, color-mix(in srgb, #062326 92%, transparent) 0%, color-mix(in srgb, var(--background-base) 100%, transparent) 52%, #031416 100%);
+}
+
+.backdrop-filler img {
+  transform: scale(1.08);
+  transform-origin: top left;
+  filter: saturate(0.72) contrast(1.12);
+}
+
+.backdrop-mesh {
+  background:
+    radial-gradient(circle at 18% 18%, color-mix(in srgb, var(--midground-base) 16%, transparent) 0%, transparent 30%),
+    radial-gradient(circle at 80% 22%, color-mix(in srgb, var(--beam-cyan) 95%, transparent) 0%, transparent 28%),
+    radial-gradient(circle at 52% 78%, color-mix(in srgb, var(--beam-gold) 90%, transparent) 0%, transparent 34%),
+    linear-gradient(135deg, color-mix(in srgb, var(--beam-ink) 78%, transparent) 0%, transparent 58%);
+  mix-blend-mode: screen;
+  opacity: 0.58;
+  filter: blur(18px) saturate(1.1);
+  animation: aurora-pan 28s ease-in-out infinite alternate;
+}
+
+.backdrop-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--midground-base) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--midground-base) 5%, transparent) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(circle at center, black 34%, transparent 95%);
+  opacity: 0.1;
+  animation: grid-breathe 16s ease-in-out infinite;
+}
+
+.backdrop-beams {
+  background:
+    conic-gradient(
+      from 180deg at 72% 18%,
+      transparent 0deg,
+      color-mix(in srgb, var(--beam-cyan) 82%, transparent) 42deg,
+      transparent 110deg,
+      color-mix(in srgb, var(--beam-gold) 80%, transparent) 174deg,
+      transparent 246deg,
+      color-mix(in srgb, var(--midground-base) 12%, transparent) 316deg,
+      transparent 360deg
+    );
+  mix-blend-mode: screen;
+  opacity: 0.22;
+  filter: blur(54px);
+  transform: scale(1.08);
+  animation: beam-drift 30s ease-in-out infinite;
+}
+
+.backdrop-vignette {
+  background:
+    radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--warm-glow) 72%, transparent) 0%, transparent 42%),
+    radial-gradient(circle at 100% 12%, color-mix(in srgb, var(--cool-glow) 70%, transparent) 0%, transparent 34%),
+    radial-gradient(circle at 50% 100%, color-mix(in srgb, #000000 35%, transparent) 0%, transparent 56%);
+}
+
+.backdrop-noise {
+  mask-image: radial-gradient(circle at center, black 58%, transparent 100%);
+}
+
+.app-shell::before,
+.app-shell::after {
+  content: "";
+  position: fixed;
+  pointer-events: none;
+  z-index: 0;
+  inset: auto;
+  filter: blur(34px);
+  animation: ambient-float 12s ease-in-out infinite;
+}
+
+.app-shell::before {
+  top: 4rem;
+  left: -10rem;
+  width: 26rem;
+  height: 26rem;
+  border-radius: 999px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--cool-glow) 68%, transparent) 0%, transparent 70%);
+}
+
+.app-shell::after {
+  right: -12rem;
+  top: 16rem;
+  width: 32rem;
+  height: 32rem;
+  border-radius: 999px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--warm-glow) 52%, transparent) 0%, transparent 70%);
+  animation-duration: 16s;
+}
+
+.panel-surface {
+  box-shadow: var(--panel-shadow);
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--midground-base) 5%, transparent) 0%,
+      color-mix(in srgb, var(--background-base) 92%, transparent) 100%
+    ),
+    radial-gradient(circle at top right, color-mix(in srgb, var(--midground-base) 7%, transparent), transparent 42%);
+}
+
+.panel-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--midground-base) 9%, transparent), transparent 32%),
+    linear-gradient(180deg, transparent 62%, color-mix(in srgb, var(--background-base) 55%, transparent));
+  opacity: 0.9;
+}
+
+.panel-surface > * {
+  position: relative;
+  z-index: 1;
+}
+
+.monitor-surface {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid color-mix(in srgb, var(--midground-base) 11%, transparent);
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--midground-base) 4%, transparent) 0%,
+      color-mix(in srgb, var(--background-base) 82%, transparent) 100%
+    ),
+    radial-gradient(circle at top left, color-mix(in srgb, var(--midground-base) 5%, transparent), transparent 45%);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--midground-base) 10%, transparent);
+}
+
+.metric-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--midground-base) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--midground-base) 7%, transparent) 1px, transparent 1px);
+  background-size: 16% 100%, 100% 25%;
+}
+
+.metric-grid::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--background-base) 35%, transparent) 100%);
+}
+
+.dashboard-hero {
+  box-shadow: var(--panel-shadow-strong);
+}
+
+.chart-pulse-ring {
+  transform-origin: center;
+  animation: chart-ping 2.4s ease-out infinite;
+  opacity: 0.55;
+}
+
+.settings-tab-grid {
+  grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+  gap: 0.85rem;
+  align-items: stretch;
+}
+
+.settings-tab-trigger {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--midground-base) 10%, transparent),
+    0 24px 64px -48px rgba(0, 0, 0, 0.9);
+  backdrop-filter: blur(16px);
+}
+
+.settings-tab-trigger > span {
+  width: 100%;
+}
+
+.settings-stat-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid color-mix(in srgb, var(--midground-base) 12%, transparent);
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--midground-base) 4%, transparent) 0%,
+      color-mix(in srgb, var(--background-base) 82%, transparent) 100%
+    ),
+    radial-gradient(circle at top right, color-mix(in srgb, var(--cool-glow) 28%, transparent), transparent 50%);
+  padding: 0.95rem 1rem;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--midground-base) 8%, transparent);
+}
+
+.settings-panel-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+

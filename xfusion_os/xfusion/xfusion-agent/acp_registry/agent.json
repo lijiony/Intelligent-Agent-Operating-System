@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "name": "xfusion-os-agent",
+  "display_name": "XFusion OS Agent",
+  "description": "Linux operating-system intelligence agent with risk control, audit logging, persistent memory, and multi-platform support",
+  "icon": "icon.svg",
+  "distribution": {
+    "type": "command",
+    "command": "xfusion",
+    "args": ["acp"]
+  }
+}

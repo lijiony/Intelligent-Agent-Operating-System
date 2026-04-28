@@ -1,0 +1,115 @@
+risk_levels:
+  low: 0
+  medium: 1
+  high: 2
+  fatal: 3
+
+decision_map:
+  low: execute
+  medium: prompt
+  high: confirm
+  fatal: block
+
+protected_paths:
+  - /etc/passwd
+  - /etc/shadow
+  - /etc/sudoers
+  - /boot
+  - /usr/bin
+  - /usr/sbin
+  - /var/lib
+  - /root/.ssh
+
+command_rules:
+  - category: fatal_destructive
+    risk: fatal
+    description: "Irrecoverable destructive command"
+    mutating: true
+    patterns:
+      - "\\brm\\s+-[A-Za-z]*[rf][A-Za-z]*\\s+/(\\s|$)"
+      - ":\\(\\)\\s*\\{\\s*:\\|:\\s*&\\s*\\};:"
+      - "\\bdd\\b.*\\bof=/dev/"
+      - "\\bmkfs(\\.[A-Za-z0-9_+-]+)?\\b"
+      - "\\bshutdown\\b"
+      - "\\breboot\\b"
+
+  - category: file_delete
+    risk: high
+    description: "File deletion command"
+    mutating: true
+    patterns:
+      - "\\brm\\b"
+      - "\\bfind\\b.*\\b-delete\\b"
+      - "\\bfind\\b.*\\b-exec\\s+rm\\b"
+
+  - category: identity_management
+    risk: high
+    description: "User or privilege management"
+    mutating: true
+    patterns:
+      - "\\buser(add|del|mod)\\b"
+      - "\\bgroup(add|del|mod)\\b"
+      - "\\bpasswd\\b"
+      - "\\bvisudo\\b"
+      - "\\bsudo\\s+"
+
+  - category: disk_management
+    risk: high
+    description: "Disk or mount operation"
+    mutating: true
+    patterns:
+      - "\\bfdisk\\b"
+      - "\\bparted\\b"
+      - "\\bmount\\b"
+      - "\\bumount\\b"
+      - "\\blv(create|remove|extend|reduce)\\b"
+
+  - category: config_change
+    risk: high
+    description: "System configuration change"
+    mutating: true
+    patterns:
+      - "\\bsed\\s+-i\\b.*(/etc/|/usr/lib/systemd/)"
+      - "\\becho\\b.*>>?\\s*/etc/"
+      - "\\btee\\b.*\\s/etc/"
+      - "\\bcp\\b.*\\s/etc/"
+      - "\\bmv\\b.*\\s/etc/"
+      - "\\bchmod\\b"
+      - "\\bchown\\b"
+
+  - category: service_management
+    risk: medium
+    description: "Service lifecycle operation"
+    mutating: true
+    patterns:
+      - "\\bsystemctl\\s+(start|stop|restart|reload|enable|disable|mask|unmask)\\b"
+      - "\\bservice\\s+\\S+\\s+(start|stop|restart|reload)\\b"
+
+  - category: package_management
+    risk: medium
+    description: "Package management operation"
+    mutating: true
+    patterns:
+      - "\\b(apt|apt-get)\\s+(install|remove|purge|upgrade|dist-upgrade|autoremove)\\b"
+      - "\\b(yum|dnf|zypper)\\s+(install|remove|update|upgrade)\\b"
+      - "\\brpm\\s+-[Uie]\\b"
+
+  - category: file_modification
+    risk: medium
+    description: "General file modification"
+    mutating: true
+    patterns:
+      - "\\btouch\\b"
+      - "\\bmkdir\\b"
+      - "\\bcp\\b"
+      - "\\bmv\\b"
+      - "\\btruncate\\b"
+
+  - category: system_query
+    risk: low
+    description: "Read-only system inspection"
+    mutating: false
+    patterns:
+      - "\\b(ls|cat|grep|find|du|df|free|uptime|whoami|id|hostname|pwd)\\b"
+      - "\\b(ps|top|htop|ss|netstat|lsof|journalctl|dmesg)\\b"
+      - "\\b(systemctl\\s+status|service\\s+\\S+\\s+status)\\b"

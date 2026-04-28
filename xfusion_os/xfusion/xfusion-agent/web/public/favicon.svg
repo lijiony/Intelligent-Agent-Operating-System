@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title id="title">XFusion OS Agent</title>
+  <desc id="desc">XFusion OS Agent browser icon</desc>
+  <defs>
+    <linearGradient id="bg" x1="10" y1="8" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#20150d" />
+      <stop offset="0.55" stop-color="#0f0b08" />
+      <stop offset="1" stop-color="#050403" />
+    </linearGradient>
+    <linearGradient id="glow" x1="16" y1="14" x2="50" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffe8bf" />
+      <stop offset="0.5" stop-color="#f5b55c" />
+      <stop offset="1" stop-color="#cf6f2a" />
+    </linearGradient>
+    <linearGradient id="ring" x1="12" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff1d8" stop-opacity="0.65" />
+      <stop offset="1" stop-color="#f0a04a" stop-opacity="0.2" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bg)" />
+  <rect x="2.5" y="2.5" width="59" height="59" rx="13.5" fill="none" stroke="url(#ring)" />
+  <path
+    d="M17 16h9.5l5.9 8.8L38.2 16H48l-10.7 15.4L48.6 48H39l-6.7-9.8L25.8 48H16l11.4-16.6L17 16Z"
+    fill="url(#glow)"
+  />
+  <path
+    d="M41.5 17h7.5v4.9h-7.5v4.7h6.4v4.8h-6.4v15.1h-5.4V17h5.4Z"
+    fill="#fff4e0"
+    fill-opacity="0.96"
+  />
+  <circle cx="49.5" cy="14.5" r="3.5" fill="#ffd18c" />
+  <circle cx="49.5" cy="14.5" r="1.25" fill="#fff8ef" />
+</svg>

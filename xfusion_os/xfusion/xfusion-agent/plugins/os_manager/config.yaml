@@ -1,0 +1,29 @@
+enabled: true
+
+pre_llm_context: true
+
+risk_engine:
+  high_load_threshold: 4.0
+  burst_window_seconds: 300
+  burst_threshold: 3
+
+audit:
+  enabled: true
+  max_bytes: 2097152
+  backup_count: 5
+
+tasks:
+  max_retries: 2
+
+skill_quality:
+  auto_approve_score: 80
+
+distro_adapter:
+  supported:
+    - ubuntu
+    - debian
+    - centos
+    - rhel
+    - fedora
+    - opensuse
+    - openeuler
